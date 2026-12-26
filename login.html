@@ -184,6 +184,23 @@
       box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
     }
 
+    /* Forgot Password Link */
+    .forgot-wrap {
+      text-align: right;
+      margin: -6px 0 10px;
+    }
+    .forgot-btn {
+      background: none;
+      border: none;
+      color: #38bdf8;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .forgot-btn:hover {
+      text-decoration: underline;
+    }
+
     /* Submit Button */
     .btn-primary {
       width: 100%;
@@ -198,13 +215,40 @@
       cursor: pointer;
       transition: opacity 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
     }
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       opacity: 0.94;
       transform: translateY(-1px);
       box-shadow: 0 10px 25px rgba(124, 58, 237, 0.35);
     }
     .btn-primary:active {
       transform: scale(0.98);
+    }
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Confirm Email Status Box */
+    .confirm-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .confirm-box button {
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: #38bdf8;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
     }
 
     /* Footer Switch */
@@ -247,6 +291,8 @@
       opacity: 0;
       transition: all 0.3s ease;
       z-index: 100;
+      text-align: center;
+      max-width: 90vw;
     }
     .toast.show {
       transform: translateX(-50%) translateY(0);
@@ -302,8 +348,18 @@
         <input type="password" id="password" placeholder="Enter your password" required minlength="6" />
       </div>
 
+      <div class="forgot-wrap" id="forgotWrap">
+        <button type="button" class="forgot-btn" id="forgotBtn">Forgot password?</button>
+      </div>
+
       <button type="submit" class="btn-primary" id="submitBtn">Sign In</button>
     </form>
+
+    <!-- Email Confirmation Notice -->
+    <div class="confirm-box hidden" id="confirmBox">
+      <div id="confirmText">Confirmation link sent to your email. Please check your inbox or spam folder.</div>
+      <button type="button" id="resendBtn">Resend confirmation email</button>
+    </div>
 
     <div class="switch-mode">
       <span id="switchText">Don't have an account?</span>
@@ -317,33 +373,65 @@
   <script src="./auth.js"></script>
   <script>
     let isSignUp = false;
+    let lastEmail = '';
 
     const authForm = document.getElementById('authForm');
     const nameGroup = document.getElementById('nameGroup');
+    const forgotWrap = document.getElementById('forgotWrap');
+    const forgotBtn = document.getElementById('forgotBtn');
     const formSubtitle = document.getElementById('formSubtitle');
     const submitBtn = document.getElementById('submitBtn');
     const switchText = document.getElementById('switchText');
     const toggleModeBtn = document.getElementById('toggleModeBtn');
     const googleBtn = document.getElementById('googleBtn');
+    const confirmBox = document.getElementById('confirmBox');
+    const confirmText = document.getElementById('confirmText');
+    const resendBtn = document.getElementById('resendBtn');
     const toast = document.getElementById('toast');
 
     function showToast(message) {
       toast.textContent = message;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 3000);
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function validateEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (!emailRegex.test(email)) {
+        showToast('Please enter a valid email address.');
+        return false;
+      }
+
+      const domain = email.split('@')[1].toLowerCase();
+      const typos = {
+        'gmial.com': 'gmail.com',
+        'gmal.com': 'gmail.com',
+        'gamil.com': 'gmail.com',
+        'gnail.com': 'gmail.com',
+        'yaho.com': 'yahoo.com',
+        'hotmal.com': 'hotmail.com'
+      };
+      if (typos[domain]) {
+        showToast(`Did you mean @${typos[domain]}?`);
+        return false;
+      }
+      return true;
     }
 
     // Toggle between Sign In and Create Account
     toggleModeBtn.addEventListener('click', () => {
       isSignUp = !isSignUp;
+      confirmBox.classList.add('hidden');
       if (isSignUp) {
         nameGroup.classList.remove('hidden');
+        forgotWrap.classList.add('hidden');
         formSubtitle.textContent = 'Create your free ReelFlow account today.';
         submitBtn.textContent = 'Create Account';
         switchText.textContent = 'Already have an account?';
         toggleModeBtn.textContent = 'Sign In';
       } else {
         nameGroup.classList.add('hidden');
+        forgotWrap.classList.remove('hidden');
         formSubtitle.textContent = 'Welcome back! Sign in to continue watching.';
         submitBtn.textContent = 'Sign In';
         switchText.textContent = "Don't have an account?";
@@ -355,9 +443,18 @@
     authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!supabaseClient) return showToast('Supabase not initialized.');
+
       const fullName = document.getElementById('fullName').value.trim();
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
+
+      if (!validateEmail(email)) return;
+
+      lastEmail = email;
+      confirmBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      const prevLabel = submitBtn.textContent;
+      submitBtn.textContent = isSignUp ? 'Creating...' : 'Signing in...';
 
       if (isSignUp) {
         const { data, error } = await supabaseClient.auth.signUp({
@@ -368,15 +465,71 @@
             emailRedirectTo: getAppUrl('index.html')
           }
         });
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevLabel;
+
         if (error) return showToast(error.message);
-        showToast(`Account created for ${email}!`);
-        if (data.session) window.location.replace(getAppUrl('index.html'));
+
+        if (data.session) {
+          showToast(`Account created for ${email}!`);
+          window.location.replace(getAppUrl('index.html'));
+        } else {
+          confirmText.textContent = `Confirmation link sent to ${email}. Please check your inbox or spam folder to verify your account.`;
+          confirmBox.classList.remove('hidden');
+          showToast('Please confirm your email address.');
+        }
       } else {
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) return showToast(error.message);
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevLabel;
+
+        if (error) {
+          if (error.message.toLowerCase().includes('email not confirmed')) {
+            confirmText.textContent = `Your email (${email}) is not confirmed yet. Check your inbox/spam or resend the confirmation email below.`;
+            confirmBox.classList.remove('hidden');
+          }
+          return showToast(error.message);
+        }
+
         showToast(`Signed in as ${email}`);
         if (data.session) window.location.replace(getAppUrl('index.html'));
       }
+    });
+
+    // Resend Confirmation Email
+    resendBtn.addEventListener('click', async () => {
+      if (!supabaseClient) return showToast('Supabase not initialized.');
+      const email = lastEmail || document.getElementById('email').value.trim();
+      if (!email) return showToast('Please enter your email address first.');
+
+      resendBtn.disabled = true;
+      const { error } = await supabaseClient.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: getAppUrl('index.html') }
+      });
+      resendBtn.disabled = false;
+
+      if (error) return showToast(error.message);
+      showToast('Confirmation email resent! Check inbox/spam.');
+    });
+
+    // Forgot Password Click
+    forgotBtn.addEventListener('click', async () => {
+      if (!supabaseClient) return showToast('Supabase not initialized.');
+      const email = document.getElementById('email').value.trim();
+
+      if (!email) return showToast('Please enter your email address first.');
+      if (!validateEmail(email)) return;
+
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: getAppUrl('reset.html')
+      });
+
+      if (error) return showToast(error.message);
+      showToast('Password reset link sent! Check your email inbox/spam.');
     });
 
     // Google Sign-In Click (connected to Supabase)
