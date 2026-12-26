@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReelFlow — Reset Password</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body {
+      min-height: 100vh; background: #09090b; color: #f4f4f5;
+      display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; overflow: hidden;
+    }
+    .orb { position: fixed; border-radius: 50%; filter: blur(110px); opacity: 0.45; z-index: 0; }
+    .orb-1 { width: 420px; height: 420px; background: #7c3aed; top: -120px; left: -100px; }
+    .orb-2 { width: 380px; height: 380px; background: #06b6d4; bottom: -120px; right: -80px; }
+    .card {
+      position: relative; z-index: 1; width: 100%; max-width: 420px;
+      background: rgba(24, 24, 27, 0.72); backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; padding: 36px 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    }
+    h1 { font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+    p { font-size: 14px; color: #a1a1aa; text-align: center; margin-bottom: 24px; }
+    label { display: block; font-size: 13px; color: #d4d4d8; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(9, 9, 11, 0.65);
+      color: #f4f4f5; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25); }
+    button {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4); color: #fff;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .msg { text-align: center; margin-top: 16px; font-size: 13px; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="card">
+    <h1>Set New Password</h1>
+    <p>Enter your new password for ReelFlow.</p>
+
+    <form id="resetForm">
+      <label for="newPassword">New Password</label>
+      <input type="password" id="newPassword" placeholder="Minimum 6 characters" required minlength="6" />
+
+      <label for="confirmPassword">Confirm Password</label>
+      <input type="password" id="confirmPassword" placeholder="Re-enter new password" required minlength="6" />
+
+      <button type="submit" id="saveBtn">Update Password</button>
+    </form>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script src="./auth.js"></script>
+  <script>
+    const resetForm = document.getElementById('resetForm');
+    const saveBtn = document.getElementById('saveBtn');
+    const msg = document.getElementById('msg');
+
+    resetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) return (msg.textContent = 'Supabase not initialized.');
+
+      const p1 = document.getElementById('newPassword').value;
+      const p2 = document.getElementById('confirmPassword').value;
+      if (p1 !== p2) return (msg.textContent = 'Passwords do not match.');
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Updating...';
+
+      const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Update Password';
+
+      if (error) {
+        msg.textContent = error.message;
+        return;
+      }
+
+      msg.textContent = 'Password updated! Redirecting to sign in...';
+      await supabaseClient.auth.signOut();
+      setTimeout(() => window.location.replace(getAppUrl('login.html')), 1500);
+    });
+  </script>
+</body>
+</html>
