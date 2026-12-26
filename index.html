@@ -1,531 +1,403 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamVibe — Watch, Like & Share</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS v2 (UMD build taake ReferenceError na aaye) -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-    <!-- Google Font: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        surface: {
-                            950: '#09090b',
-                            900: '#0f0f12',
-                            850: '#16161a',
-                            800: '#1f1f24',
-                            700: '#2d2d35',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0f0f12; }
-        ::-webkit-scrollbar-thumb { background: #2d2d35; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #3f3f4a; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReelFlow — Sign In</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #09090b;
+      color: #f4f4f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      padding: 20px;
+    }
+
+    /* Animated Ambient Background Orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.45;
+      z-index: 0;
+      animation: float 10s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: #7c3aed;
+      top: -120px;
+      left: -100px;
+    }
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: #06b6d4;
+      bottom: -120px;
+      right: -80px;
+      animation-delay: -5s;
+    }
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 25px) scale(1.08); }
+    }
+
+    /* Glassmorphism Login Card */
+    .login-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(24, 24, 27, 0.72);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 40px 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Brand Logo */
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+    }
+    .brand h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 40%, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #a1a1aa;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    /* Google Sign-In Button */
+    .btn-google {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.96);
+      color: #18181b;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-google:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.12);
+    }
+    .btn-google:active {
+      transform: scale(0.98);
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 24px 0;
+      color: #71717a;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .divider span {
+      padding: 0 12px;
+    }
+
+    /* Form Fields */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #d4d4d8;
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(9, 9, 11, 0.65);
+      color: #f4f4f5;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-group input::placeholder {
+      color: #52525b;
+    }
+    .form-group input:focus {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
+    }
+
+    /* Submit Button */
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px rgba(124, 58, 237, 0.35);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Footer Switch */
+    .switch-mode {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 14px;
+      color: #a1a1aa;
+    }
+    .switch-mode button {
+      background: none;
+      border: none;
+      color: #38bdf8;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      margin-left: 4px;
+    }
+    .switch-mode button:hover {
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Simple Toast Message */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #18181b;
+      border: 1px solid rgba(124, 58, 237, 0.5);
+      color: #f4f4f5;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
 </head>
-<body class="bg-surface-950 text-zinc-100 font-sans antialiased min-h-screen selection:bg-rose-500/30 selection:text-rose-200">
+<body>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Ambient Glowing Background -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
 
-    <!-- ========================================== -->
-    <!-- VIEW 1: LOGIN / AUTHENTICATION PAGE        -->
-    <!-- ========================================== -->
-    <div id="auth-view" class="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden">
-        <div class="absolute -top-40 -left-40 w-96 h-96 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="w-full max-w-md bg-surface-900/90 backdrop-blur-xl border border-surface-700/80 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/60 relative z-10 animate-fade-in">
-            <div class="flex flex-col items-center text-center mb-7">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-500/30 mb-4">
-                    <svg class="w-7 h-7 text-white fill-current ml-0.5" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"/>
-                    </svg>
-                </div>
-                <h1 class="text-2xl font-bold tracking-tight text-white">Welcome to StreamVibe</h1>
-                <p class="text-sm text-zinc-400 mt-1.5">Videos dekhne ke liye Google se sign in karein</p>
-            </div>
-
-            <button id="google-login-btn" type="button" onclick="loginWithGoogle()" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-zinc-100 active:scale-[0.98] text-zinc-900 font-semibold py-3.5 px-4 rounded-xl transition-all duration-150 shadow-md cursor-pointer">
-                <svg class="w-5 h-5" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                </svg>
-                <span>Continue with Google</span>
-            </button>
-
-            <p class="text-center text-xs text-zinc-500 mt-6">
-                Yeh private video platform sirf logged-in users ke liye hai.
-            </p>
-        </div>
+  <!-- Login Card -->
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M8 5.5v13l11-6.5L8 5.5z" fill="#ffffff" />
+        </svg>
+      </div>
+      <h1>ReelFlow</h1>
     </div>
+    <p class="subtitle" id="formSubtitle">Welcome back! Sign in to continue watching.</p>
 
-    <!-- ========================================== -->
-    <!-- VIEW 2: MAIN VIDEO FEED APPLICATION        -->
-    <!-- ========================================== -->
-    <div id="app-view" class="hidden min-h-screen flex flex-col">
-        <!-- Sticky Top Navigation Bar -->
-        <header class="sticky top-0 z-40 bg-surface-950/90 backdrop-blur-lg border-b border-surface-800 px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-2.5 flex-shrink-0 cursor-pointer" onclick="resetFilters()">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-md shadow-rose-500/25">
-                    <svg class="w-5 h-5 text-white fill-current ml-0.5" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z"/>
-                    </svg>
-                </div>
-                <span class="text-lg font-bold tracking-tight text-white hidden sm:block">Stream<span class="text-rose-500">Vibe</span></span>
-            </div>
+    <!-- Continue with Google -->
+    <button class="btn-google" id="googleBtn" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Continue with Google
+    </button>
 
-            <!-- Search Bar -->
-            <div class="flex-1 max-w-xl mx-auto">
-                <div class="relative flex items-center">
-                    <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
-                    </svg>
-                    <input id="search-input" type="text" placeholder="Search videos..."
-                        class="w-full bg-surface-900 border border-surface-700 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 rounded-full pl-10 pr-9 py-2 text-sm text-white placeholder-zinc-500 outline-none transition-all">
-                    <button id="clear-search" class="hidden absolute right-3 text-zinc-500 hover:text-zinc-200 p-0.5" aria-label="Clear search">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
+    <div class="divider"><span>or continue with email</span></div>
 
-            <!-- Right: Admin Add Video + User Profile -->
-            <div class="relative flex items-center gap-2.5 flex-shrink-0">
-                <button id="admin-add-btn" type="button" onclick="openUploadModal()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-500 hover:to-orange-400 text-white text-xs sm:text-sm font-semibold shadow-md shadow-rose-600/20 transition-all cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    <span>Add Video</span>
-                </button>
+    <!-- Email / Password Form -->
+    <form id="authForm">
+      <div class="form-group hidden" id="nameGroup">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" placeholder="e.g. Ali Raza" />
+      </div>
 
-                <button id="profile-menu-btn" type="button" class="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-surface-850 hover:bg-surface-800 border border-surface-700 transition-colors cursor-pointer">
-                    <div id="user-avatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-rose-500 flex items-center justify-center text-xs font-bold text-white shadow-inner">U</div>
-                    <span id="user-name-label" class="text-sm font-medium text-zinc-200 hidden md:block max-w-[120px] truncate">User</span>
-                </button>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com" required />
+      </div>
 
-                <!-- Profile Dropdown Menu -->
-                <div id="profile-dropdown" class="hidden absolute right-0 top-12 w-60 bg-surface-900 border border-surface-700 rounded-2xl shadow-2xl shadow-black/60 p-2 z-50 animate-fade-in">
-                    <div class="px-3 py-2.5 border-b border-surface-800">
-                        <p id="dropdown-name" class="text-sm font-semibold text-white truncate">User</p>
-                        <p id="dropdown-email" class="text-xs text-zinc-400 truncate mt-0.5">user@example.com</p>
-                        <span id="dropdown-role" class="inline-flex items-center gap-1 mt-2 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            Signed in
-                        </span>
-                    </div>
-                    <button id="logout-btn" type="button" onclick="logout()" class="w-full mt-1.5 flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                        </svg>
-                        <span>Sign Out</span>
-                    </button>
-                </div>
-            </div>
-        </header>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required minlength="6" />
+      </div>
 
-        <!-- Category Filter Chips -->
-        <div class="sticky top-16 z-30 bg-surface-950/85 backdrop-blur-md border-b border-surface-800/60 px-4 sm:px-6 py-3">
-            <div id="category-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-7xl mx-auto"></div>
-        </div>
+      <button type="submit" class="btn-primary" id="submitBtn">Sign In</button>
+    </form>
 
-        <!-- Main Video Grid -->
-        <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6">
-            <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-
-            <!-- Empty State -->
-            <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-center">
-                <div class="w-16 h-16 rounded-2xl bg-surface-850 border border-surface-700 flex items-center justify-center mb-4">
-                    <svg class="w-8 h-8 text-zinc-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-semibold text-white">Abhi koi video nahi hai</h3>
-                <p class="text-sm text-zinc-400 mt-1 max-w-sm">Jab admin koi video upload karega to woh yahan nazar aayegi.</p>
-            </div>
-        </main>
-
-        <footer class="border-t border-surface-800/70 py-5 px-6 text-center text-xs text-zinc-500">
-            StreamVibe &bull; Private Video Platform
-        </footer>
+    <div class="switch-mode">
+      <span id="switchText">Don't have an account?</span>
+      <button type="button" id="toggleModeBtn">Create one</button>
     </div>
+  </div>
 
-    <!-- ========================================== -->
-    <!-- ADMIN UPLOAD VIDEO MODAL                   -->
-    <!-- ========================================== -->
-    <div id="upload-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="w-full max-w-md bg-surface-900 border border-surface-700 rounded-2xl p-6 shadow-2xl animate-fade-in">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white">Add New Video</h3>
-                <button type="button" onclick="closeUploadModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-800 cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="space-y-3.5">
-                <div>
-                    <label class="block text-xs font-medium text-zinc-300 mb-1">Video Title *</label>
-                    <input id="v-title" type="text" placeholder="Enter video title" class="w-full bg-surface-850 border border-surface-700 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-zinc-300 mb-1">Description</label>
-                    <textarea id="v-desc" rows="2" placeholder="Short description..." class="w-full bg-surface-850 border border-surface-700 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none resize-none"></textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-zinc-300 mb-1">Direct MP4 Video URL *</label>
-                    <input id="v-url" type="url" placeholder="https://example.com/video.mp4" class="w-full bg-surface-850 border border-surface-700 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
-                </div>
-                <button id="save-video-btn" type="button" onclick="addVideo()" class="w-full mt-2 bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-500 hover:to-orange-400 text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-rose-600/20 cursor-pointer">
-                    Publish Video
-                </button>
-            </div>
-        </div>
-    </div>
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
 
-    <!-- ========================================== -->
-    <!-- REAL VIDEO PLAYER MODAL                    -->
-    <!-- ========================================== -->
-    <div id="player-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/85 backdrop-blur-md">
-        <div class="w-full max-w-4xl bg-surface-900 border border-surface-700 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] animate-fade-in">
-            <div class="flex items-center justify-between px-4 py-3 border-b border-surface-800">
-                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                    Now Playing
-                </span>
-                <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-surface-800 cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
+  <script src="./auth.js"></script>
+  <script>
+    let isSignUp = false;
 
-            <div class="overflow-y-auto flex-1">
-                <div class="aspect-video bg-black">
-                    <video id="modal-video-player" controls autoplay class="w-full h-full"></video>
-                </div>
-                <div class="p-4 sm:p-6 space-y-3">
-                    <h2 id="modal-title" class="text-lg sm:text-xl font-bold text-white leading-snug"></h2>
-                    <div class="bg-surface-850/80 border border-surface-800 rounded-xl p-4 text-sm text-zinc-300 leading-relaxed">
-                        <p id="modal-description"></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    const authForm = document.getElementById('authForm');
+    const nameGroup = document.getElementById('nameGroup');
+    const formSubtitle = document.getElementById('formSubtitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const switchText = document.getElementById('switchText');
+    const toggleModeBtn = document.getElementById('toggleModeBtn');
+    const googleBtn = document.getElementById('googleBtn');
+    const toast = document.getElementById('toast');
 
-    <script>
-        // ==========================================
-        // SUPABASE CONFIG
-        // ==========================================
-        const SUPABASE_URL = 'https://hazzxvtgwarmvikrjksi.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_dJJZqIfdf2cAAXVLHV_6mg_iwIwdEbC';
-        const ADMIN_EMAIL = 'ammarhassanbusiness@gmail.com';
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
 
-        let supabaseClient = null;
-        try {
-            if (window.supabase && typeof window.supabase.createClient === 'function') {
-                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            }
-        } catch (e) {
-            console.error('Supabase init error:', e);
-        }
+    // Toggle between Sign In and Create Account
+    toggleModeBtn.addEventListener('click', () => {
+      isSignUp = !isSignUp;
+      if (isSignUp) {
+        nameGroup.classList.remove('hidden');
+        formSubtitle.textContent = 'Create your free ReelFlow account today.';
+        submitBtn.textContent = 'Create Account';
+        switchText.textContent = 'Already have an account?';
+        toggleModeBtn.textContent = 'Sign In';
+      } else {
+        nameGroup.classList.add('hidden');
+        formSubtitle.textContent = 'Welcome back! Sign in to continue watching.';
+        submitBtn.textContent = 'Sign In';
+        switchText.textContent = "Don't have an account?";
+        toggleModeBtn.textContent = 'Create one';
+      }
+    });
 
-        const categories = ["All", "Recent"];
-        let activeCategory = "All";
-        let searchQuery = "";
-        let allVideos = [];
+    // Email/Password Submit (connected to Supabase)
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabaseClient) return showToast('Supabase not initialized.');
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
 
-        // DOM references
-        const authView = document.getElementById("auth-view");
-        const appView = document.getElementById("app-view");
-        const adminAddBtn = document.getElementById("admin-add-btn");
-        const profileMenuBtn = document.getElementById("profile-menu-btn");
-        const profileDropdown = document.getElementById("profile-dropdown");
-        const userAvatar = document.getElementById("user-avatar");
-        const userNameLabel = document.getElementById("user-name-label");
-        const dropdownName = document.getElementById("dropdown-name");
-        const dropdownEmail = document.getElementById("dropdown-email");
-        const dropdownRole = document.getElementById("dropdown-role");
-        const searchInput = document.getElementById("search-input");
-        const clearSearchBtn = document.getElementById("clear-search");
-        const categoryBar = document.getElementById("category-bar");
-        const videoGrid = document.getElementById("video-grid");
-        const emptyState = document.getElementById("empty-state");
-        const playerModal = document.getElementById("player-modal");
-        const modalVideoPlayer = document.getElementById("modal-video-player");
-        const modalTitle = document.getElementById("modal-title");
-        const modalDescription = document.getElementById("modal-description");
-        const uploadModal = document.getElementById("upload-modal");
-
-        function showToast(message, type = "info") {
-            const container = document.getElementById("toast-container");
-            const toast = document.createElement("div");
-            const colors = {
-                info: "bg-surface-800 border-surface-700 text-white",
-                success: "bg-emerald-950/95 border-emerald-500/40 text-emerald-200",
-                error: "bg-rose-950/95 border-rose-500/40 text-rose-200"
-            };
-            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-sm font-medium animate-fade-in ${colors[type] || colors.info}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = "0";
-                toast.style.transition = "opacity 0.25s ease";
-                setTimeout(() => toast.remove(), 250);
-            }, 2800);
-        }
-
-        // ==========================================
-        // AUTH FUNCTIONS
-        // ==========================================
-        async function loginWithGoogle() {
-            if (!supabaseClient) {
-                showToast("Supabase load nahi hua. Page refresh karein.", "error");
-                return;
-            }
-            const redirectUrl = window.location.origin + window.location.pathname;
-            const { error } = await supabaseClient.auth.signInWithOAuth({
-                provider: 'google',
-                options: { redirectTo: redirectUrl }
-            });
-            if (error) showToast("Login error: " + error.message, "error");
-        }
-
-        async function logout() {
-            if (!supabaseClient) return;
-            await supabaseClient.auth.signOut();
-            location.reload();
-        }
-
-        async function checkUser() {
-            if (!supabaseClient) return;
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (session) showApp(session.user);
-            else {
-                authView.classList.remove("hidden");
-                appView.classList.add("hidden");
-            }
-        }
-
-        function showApp(user) {
-            const displayName = user.user_metadata?.full_name || user.email.split("@")[0];
-            const initials = displayName.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
-
-            userAvatar.textContent = initials;
-            userNameLabel.textContent = displayName;
-            dropdownName.textContent = displayName;
-            dropdownEmail.textContent = user.email;
-
-            if (user.email === ADMIN_EMAIL) {
-                adminAddBtn.classList.remove("hidden");
-                adminAddBtn.classList.add("flex");
-                dropdownRole.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Admin`;
-            } else {
-                adminAddBtn.classList.add("hidden");
-                adminAddBtn.classList.remove("flex");
-                dropdownRole.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Member`;
-            }
-
-            authView.classList.add("hidden");
-            appView.classList.remove("hidden");
-            renderCategories();
-            loadVideos();
-        }
-
-        // Dropdown toggle
-        profileMenuBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            profileDropdown.classList.toggle("hidden");
+      if (isSignUp) {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: fullName || email.split('@')[0] },
+            emailRedirectTo: getAppUrl('index.html')
+          }
         });
-        document.addEventListener("click", (e) => {
-            if (!profileDropdown.contains(e.target) && !profileMenuBtn.contains(e.target)) {
-                profileDropdown.classList.add("hidden");
-            }
-        });
+        if (error) return showToast(error.message);
+        showToast(`Account created for ${email}!`);
+        if (data.session) window.location.replace(getAppUrl('index.html'));
+      } else {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) return showToast(error.message);
+        showToast(`Signed in as ${email}`);
+        if (data.session) window.location.replace(getAppUrl('index.html'));
+      }
+    });
 
-        // Categories & Search
-        function renderCategories() {
-            categoryBar.innerHTML = categories.map(cat => {
-                const isActive = cat === activeCategory;
-                return `<button type="button" onclick="selectCategory('${cat}')"
-                    class="flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all cursor-pointer ${
-                        isActive ? "bg-white text-zinc-950" : "bg-surface-850 text-zinc-300 hover:bg-surface-700 border border-surface-700/70"
-                    }">${cat}</button>`;
-            }).join("");
-        }
+    // Google Sign-In Click (connected to Supabase)
+    googleBtn.addEventListener('click', async () => {
+      if (!supabaseClient) return showToast('Supabase not initialized.');
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: getAppUrl('index.html') }
+      });
+      if (error) return showToast(error.message);
+    });
 
-        function selectCategory(cat) {
-            activeCategory = cat;
-            renderCategories();
-            renderVideos();
-        }
-
-        function resetFilters() {
-            activeCategory = "All";
-            searchQuery = "";
-            searchInput.value = "";
-            clearSearchBtn.classList.add("hidden");
-            renderCategories();
-            renderVideos();
-        }
-
-        searchInput.addEventListener("input", (e) => {
-            searchQuery = e.target.value.trim().toLowerCase();
-            clearSearchBtn.classList.toggle("hidden", searchQuery.length === 0);
-            renderVideos();
-        });
-        clearSearchBtn.addEventListener("click", resetFilters);
-
-        // ==========================================
-        // LOAD & ADD VIDEOS (SUPABASE)
-        // ==========================================
-        async function loadVideos() {
-            const { data, error } = await supabaseClient
-                .from('videos')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (error) {
-                showToast("Videos load karne mein error: " + error.message, "error");
-                return;
-            }
-            allVideos = data || [];
-            renderVideos();
-        }
-
-        function renderVideos() {
-            const filtered = allVideos.filter(v => {
-                const matchesSearch = !searchQuery ||
-                    (v.title && v.title.toLowerCase().includes(searchQuery)) ||
-                    (v.description && v.description.toLowerCase().includes(searchQuery));
-                return matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                videoGrid.innerHTML = "";
-                emptyState.classList.remove("hidden");
-                emptyState.classList.add("flex");
-                return;
-            }
-
-            emptyState.classList.add("hidden");
-            emptyState.classList.remove("flex");
-
-            videoGrid.innerHTML = filtered.map((v, idx) => `
-                <article class="group bg-surface-900 border border-surface-800 hover:border-surface-700 rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/40 cursor-pointer" onclick="openModal(${idx})">
-                    <div class="relative aspect-video bg-black overflow-hidden">
-                        <video src="${v.video_url}" preload="metadata" class="w-full h-full object-cover"></video>
-                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-                            <div class="w-12 h-12 rounded-full bg-rose-600/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                                <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="text-[15px] font-semibold text-white leading-snug line-clamp-2 group-hover:text-rose-400 transition-colors">${v.title}</h3>
-                        <p class="text-xs text-zinc-400 mt-1.5 line-clamp-2">${v.description || 'No description provided.'}</p>
-                    </div>
-                </article>
-            `).join("");
-        }
-
-        function openUploadModal() {
-            uploadModal.classList.remove("hidden");
-        }
-        function closeUploadModal() {
-            uploadModal.classList.add("hidden");
-        }
-
-        async function addVideo() {
-            const title = document.getElementById('v-title').value.trim();
-            const description = document.getElementById('v-desc').value.trim();
-            const video_url = document.getElementById('v-url').value.trim();
-
-            if (!title || !video_url) {
-                showToast("Title aur Video URL zaroori hain!", "error");
-                return;
-            }
-
-            const btn = document.getElementById('save-video-btn');
-            btn.disabled = true;
-            btn.textContent = "Publishing...";
-
-            const { error } = await supabaseClient
-                .from('videos')
-                .insert([{ title, description, video_url }]);
-
-            btn.disabled = false;
-            btn.textContent = "Publish Video";
-
-            if (error) {
-                showToast("Error: " + error.message, "error");
-            } else {
-                document.getElementById('v-title').value = '';
-                document.getElementById('v-desc').value = '';
-                document.getElementById('v-url').value = '';
-                closeUploadModal();
-                showToast("Video published!", "success");
-                loadVideos();
-            }
-        }
-
-        function openModal(index) {
-            const filtered = allVideos.filter(v => {
-                return !searchQuery ||
-                    (v.title && v.title.toLowerCase().includes(searchQuery)) ||
-                    (v.description && v.description.toLowerCase().includes(searchQuery));
-            });
-            const v = filtered[index];
-            if (!v) return;
-
-            modalTitle.textContent = v.title;
-            modalDescription.textContent = v.description || 'No description provided.';
-            modalVideoPlayer.src = v.video_url;
-            playerModal.classList.remove("hidden");
-            document.body.style.overflow = "hidden";
-        }
-
-        function closeModal() {
-            modalVideoPlayer.pause();
-            modalVideoPlayer.src = "";
-            playerModal.classList.add("hidden");
-            document.body.style.overflow = "";
-        }
-
-        playerModal.addEventListener("click", (e) => { if (e.target === playerModal) closeModal(); });
-        uploadModal.addEventListener("click", (e) => { if (e.target === uploadModal) closeUploadModal(); });
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") { closeModal(); closeUploadModal(); }
-        });
-
-        if (supabaseClient) {
-            supabaseClient.auth.onAuthStateChange((_event, session) => {
-                if (session) showApp(session.user);
-            });
-            checkUser();
-        }
-    </script>
+    // Redirect if already signed in
+    (async () => {
+      if (!supabaseClient) return;
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        if (session) window.location.replace(getAppUrl('index.html'));
+      });
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) window.location.replace(getAppUrl('index.html'));
+    })();
+  </script>
 </body>
 </html>
